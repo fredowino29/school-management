@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#10b981">
+    <meta name="description" content="Kenya Education Analytics - Junior Secondary">
+    <title>Kenya Education Analytics - Junior Secondary</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3VnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzEwYjk4MSIvPgo8cGF0aCBkPSJNOCA4aDE2djE2SDh6IiBmaWxsPSJ3aGl0ZSIgZmlsbC1vcGFjaXR5PSIwLjIiLz4KPHBhdGggZD0iTTEyIDEwaDh2OGgtOHoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg==">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="school-logo">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h1>Kenya Education Analytics</h1>
+                <p>Junior Secondary Management System</p>
+                <!-- Debug info -->
+                <p style="font-size: 12px; color: #666;">Made by KEA</p>
+            </div>
+
+            <div class="login-tabs">
+                <button class="tab-btn active" onclick="switchLoginTab('pin')">PIN Login</button>
+                <button class="tab-btn" onclick="switchLoginTab('password')">Password Login</button>
+            </div>
+
+            <form id="pinLoginForm" class="login-form active" onsubmit="handleLogin(event, 'pin')">
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="pinInput" placeholder="Enter PIN" required>
+                </div>
+                <button type="submit" class="login-btn">Sign In</button>
+            </form>
+
+            <form id="passwordLoginForm" class="login-form" onsubmit="handleLogin(event, 'password')">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="email" id="emailInput" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="passwordInput" placeholder="Password" required>
+                </div>
+                <button type="submit" class="login-btn">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="app-container" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="school-info">
+                    <i class="fas fa-graduation-cap"></i>
+                    <div class="school-details">
+                        <h3 id="schoolName">KENYA EDUCATION ANALYTICS</h3>
+                        <p id="schoolMotto">Knowledge is Power</p>
+                    </div>
+                </div>
+                <!-- Mobile menu toggle -->
+                <div class="hamburger-menu" onclick="toggleMobileMenu()" role="button" aria-label="Toggle navigation menu" aria-expanded="false" tabindex="0">
+                    <div class="line"></div>
+                    <div class="line"></div>
+                    <div class="line"></div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebarNav">
+                <!-- Navigation will be populated by JavaScript -->
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="offline-status">
+                    <i class="fas fa-wifi"></i>
+                    <span>Online</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page active">
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                    <p>Welcome to Kenya Education Analytics System - Junior Secondary</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalStudents">0</h3>
+                            <p>Total Students</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalTeachers">0</h3>
+                            <p>Total Teachers</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalExams">0</h3>
+                            <p>Total Exams</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="completedExams">0</h3>
+                            <p>Completed Exams</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Recent Exams</h3>
+                        <div id="recentExamsList"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Class Performance Overview</h3>
+                        <canvas id="performanceChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+
+                <!-- Additional Charts -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Subject Performance Distribution</h3>
+                        <canvas id="subjectPerformanceChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Student Grade Distribution</h3>
+                        <canvas id="gradeDistributionChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Performance by Gender</h3>
+                        <canvas id="genderPerformanceDashboardChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Exam Trend Analysis</h3>
+                        <canvas id="examTrendChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Page -->
+            <div id="studentsPage" class="page">
+                <div class="page-header">
+                    <h1>Student Management</h1>
+                    <p>Manage student admissions and records</p>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="showStudentForm()">
+                            <i class="fas fa-plus"></i> Admit Student
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters-card">
+                    <div class="filters-grid">
+                        <input type="text" id="studentSearch" placeholder="Search students..." onkeyup="filterStudents()">
+                        <select id="classFilter" onchange="filterStudents()">
+                            <option value="">All Classes</option>
+                            <option value="Grade 7">Grade 7</option>
+                            <option value="Grade 8">Grade 8</option>
+                            <option value="Grade 9">Grade 9</option>
+                        </select>
+                        <select id="streamFilter" onchange="filterStudents()">
+                            <option value="">All Streams</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="West">West</option>
+                            <option value="East">East</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <table id="studentsTable">
+                        <thead>
+                            <tr>
+                                <th>Adm No.</th>
+                                <th>UPI</th>
+                                <th>Name</th>
+                                <th>Class</th>
+                                <th>Date of Birth</th>
+                                <th>Stream</th>
+                                <th>KCPE Marks</th>
+                                <th>Parent contact</th>
+                                <th>Subjects</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Teachers Page -->
+            <div id="teachersPage" class="page">
+                <div class="page-header">
+                    <h1>Teacher Management</h1>
+                    <p>Manage teachers and subject assignments</p>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="showTeacherForm()">
+                            <i class="fas fa-plus"></i> Add Teacher
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <table id="teachersTable">
+                        <thead>
+                            <tr>
+                                <th>TSC No.</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Subjects</th>
+                                <th>Classes</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teachersTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Exams Page -->
+            <div id="examsPage" class="page">
+                <div class="page-header">
+                    <h1>Exam Management</h1>
+                    <p>Create and manage examinations</p>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="showExamForm()">
+                            <i class="fas fa-plus"></i> Create Exam
+                        </button>
+                        <button class="btn btn-secondary" onclick="showPage('marksPage')">
+                            <i class="fas fa-pen"></i> Marks Entry
+                        </button>
+                        <button class="btn btn-secondary" onclick="showPage('resultsPage')">
+                            <i class="fas fa-chart-line"></i> Results
+                        </button>
+                        <button class="btn btn-orange" onclick="showPage('reportsPage')">
+                            <i class="fas fa-file-alt"></i> Reports
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <table id="examsTable">
+                        <thead>
+                            <tr>
+                                <th>Exam Name</th>
+                                <th>Term</th>
+                                <th>Year</th>
+                                <th>Classes</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="examsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Marks Entry Page -->
+            <div id="marksPage" class="page">
+                <div class="page-header">
+                    <h1>Marks Entry</h1>
+                    <p>Enter student marks for examinations</p>
+                </div>
+
+                <div class="filters-card">
+                    <div class="filters-grid">
+                        <select id="examSelect" onchange="updateMarkEntryFilters()">
+                            <option value="">Select Exam</option>
+                        </select>
+                        <select id="classSelect" onchange="loadMarksEntry()">
+                            <option value="">Select Class</option>
+                            <option value="Grade 7">Grade 7</option>
+                            <option value="Grade 8">Grade 8</option>
+                            <option value="Grade 9">Grade 9</option>
+                        </select>
+                        <select id="streamSelect" onchange="loadMarksEntry()">
+                            <option value="">Select Stream</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="West">West</option>
+                            <option value="East">East</option>
+                        </select>
+                        <select id="subjectSelect" onchange="loadMarksEntry()">
+                            <option value="">Select Subject</option>
+                        </select>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-success" onclick="saveMarks()" id="saveMarksBtn" disabled>
+                            <i class="fas fa-save"></i> Save Marks
+                        </button>
+                    </div>
+                </div>
+
+                <div id="marksEntryTable" class="table-card" style="display: none;">
+                    <!-- Dynamic table will be generated here -->
+                </div>
+            </div>
+
+            <!-- Results Page -->
+            <div id="resultsPage" class="page">
+                <div class="page-header">
+                    <h1>Results & Analytics</h1>
+                    <p>View and analyze student performance</p>
+                </div>
+
+                <div class="filters-card">
+                    <div class="filters-grid">
+                        <select id="resultsExamSelect">
+                            <option value="">Select Exam</option>
+                        </select>
+                        <select id="resultsClassSelect">
+                            <option value="">Select Class</option>
+                            <option value="Grade 7">Grade 7</option>
+                            <option value="Grade 8">Grade 8</option>
+                            <option value="Grade 9">Grade 9</option>
+                        </select>
+                        <select id="resultsStreamSelect">
+                            <option value="">Select Stream</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="West">West</option>
+                            <option value="East">East</option>
+                        </select>
+                    </div> 
+                    <div class="mt-3">
+                        <button class="btn btn-secondary" onclick="ResultsManager.refreshExamList()">
+                            <i class="fas fa-sync"></i> Refresh Exams
+                        </button>
+                        <button class="btn btn-success" onclick="ResultsManager.viewResultsDashboard()">
+                            <i class="fas fa-eye"></i> View Results Dashboard
+                        </button>
+                    </div>
+                </div>
+
+                <div id="resultsContainer">
+                    <!-- View Results content will be loaded here dynamically -->
+                    <div class="table-card">
+                        <h3>Results Dashboard</h3>
+                        <p>Please select an exam, class, and stream from the filters above, then click "View Results Dashboard" button.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reportsPage" class="page">
+                <div class="page-header">
+                    <h1>Reports & Forms</h1>
+                    <p>Generate various reports</p>
+                </div>
+
+                <div class="reports-grid">
+                    <div class="report-card" onclick="generateReportForm()">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>Report Forms</h3>
+                        <p>Individual student report forms</p>
+                    </div>
+                    <div class="report-card" onclick="generateMarksList()">
+                        <i class="fas fa-chart-bar"></i>
+                        <h3>Marks List</h3>
+                        <p>Comprehensive marks analysis</p>
+                    </div>
+                    <div class="report-card" onclick="generateBestPerformers()">
+                        <i class="fas fa-trophy"></i>
+                        <h3>Best Performers</h3>
+                        <p>Top 3 per subject and overall best students</p>
+                    </div>
+                    <div class="report-card" onclick="generateAnalysisReport()">
+                        <i class="fas fa-analytics"></i>
+                        <h3>Analysis Report</h3>
+                        <p>Performance analysis and trends</p>
+                    </div>
+                    <!-- New Comprehensive Report Card -->
+                    <div class="report-card" onclick="openComprehensiveReport()">
+                        <i class="fas fa-file-contract"></i>
+                        <h3>Comprehensive Report</h3>
+                        <p>Complete merit, analysis & best performers report</p>
+                    </div>
+                </div>
+
+                <div class="filters-card">
+                    <h3>Report Generation</h3>
+                    <div class="filters-grid">
+                        <select id="reportExamSelect">
+                            <option value="">Select Exam</option>
+                        </select>
+                        <select id="reportClassSelect">
+                            <option value="">Select Class</option>
+                            <option value="Grade 7">Grade 7</option>
+                            <option value="Grade 8">Grade 8</option>
+                            <option value="Grade 9">Grade 9</option>
+                        </select>
+                        <select id="reportStreamSelect">
+                            <option value="">Select Stream</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="West">West</option>
+                            <option value="East">East</option>
+                        </select>
+                    </div>
+                    <div class="filters-actions">
+                        <button class="btn btn-secondary" onclick="populateReportSelects()">🔄 Refresh Selects</button>
+                        <button class="btn btn-primary" onclick="printReportForm()">🖨 Print Reports</button>
+                        <button class="btn btn-success" onclick="downloadReportFormToDesktop()">📥 Download to Desktop</button>
+                        <button class="btn btn-info" onclick="downloadReportAsExcel()">📊 Download as Excel</button>
+                    </div>
+                </div>
+
+                <!-- Report Containers -->
+                <div id="reportContainer" class="report-container"></div>
+                <div id="meritContainer" class="merit-container"></div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settingsPage" class="page">
+                <div class="page-header">
+                    <h1>School Settings</h1>
+                    <p>Configure school information and system settings</p>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>School Information</h3>
+                        <div class="form-group">
+                            <label>School Name</label>
+                            <input type="text" id="schoolNameInput" placeholder="Enter school name">
+                        </div>
+                        <div class="form-group">
+                            <label>School Motto</label>
+                            <input type="text" id="schoolMottoInput" placeholder="Enter school motto">
+                        </div>
+                        <div class="form-group">
+                            <label>School Code (KNEC)</label>
+                            <input type="text" id="schoolCodeInput" placeholder="Enter KNEC school code">
+                        </div>
+                        <div class="form-group">
+                            <label>County</label>
+                            <select id="countySelect">
+                                <option value="">Select County</option>
+                                <option value="Nairobi">Nairobi</option>
+                                <option value="Mombasa">Mombasa</option>
+                                <option value="Kisumu">Kisumu</option>
+                                <option value="Nakuru">Nakuru</option>
+                                <option value="Eldoret">Eldoret</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>PO Box</label>
+                            <input type="text" id="poBoxInput" placeholder="Enter PO Box">
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Person</label>
+                            <input type="text" id="contactPersonInput" placeholder="Enter contact person name">
+                        </div>
+                        <div class="form-group">
+                            <label>School Email</label>
+                            <input type="email" id="schoolEmailInput" placeholder="Enter school email">
+                        </div>
+                        <div class="form-group">
+                            <label>School Phone</label>
+                            <input type="text" id="schoolPhoneInput" placeholder="Enter school phone number">
+                        </div>
+                        <div class="form-group">
+                            <label>School Address</label>
+                            <input type="text" id="schoolAddressInput" placeholder="Enter school address">
+                        </div>
+
+                        <div class="form-group">
+                            <label>School Logo</label>
+                            <div class="logo-upload">
+                                <div class="logo-preview" id="logoPreview">
+                                    <i class="fas fa-image"></i>
+                                    <p>Upload Logo</p>
+                                </div>
+                                <input type="file" id="logoInput" accept="image/*" onchange="handleLogoUpload(event)">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveSchoolSettings()">Save Settings</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SMS Page -->
+    <div id="smsPage" class="page">
+        <div class="page-header">
+            <h1><i class="fas fa-sms"></i> SMS Management</h1>
+            <p>Send SMS notifications to students and parents</p>
+        </div>
+
+        <div class="sms-grid">
+            <div class="sms-card">
+                <h3><i class="fas fa-edit"></i> Compose SMS</h3>
+                <div class="form-group">
+                    <label for="smsRecipients">Recipients</label>
+                    <select id="smsRecipients" multiple>
+                        <option value="allStudents">All Students</option>
+                        <option value="allParents">All Parents</option>
+                        <option value="grade7">Grade 7</option>
+                        <option value="grade8">Grade 8</option>
+                        <option value="grade9">Grade 9</option>
+                    </select>
+                    <div class="form-hint">Hold Ctrl (Cmd on Mac) to select multiple options</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="smsMessage">Message</label>
+                    <textarea id="smsMessage" rows="5" placeholder="Enter your SMS message here..."></textarea>
+                    <div class="character-count"><span id="charCount">0</span>/160 characters</div>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="sendSMS()">
+                        <i class="fas fa-paper-plane"></i> Send SMS
+                    </button>
+                </div>
+            </div>
+            
+            <div class="sms-card">
+                <h3><i class="fas fa-history"></i> SMS History</h3>
+                <div class="table-card">
+                    <table id="smsHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Recipients</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="smsHistoryTableBody">
+                            <tr>
+                                <td colspan="4" class="text-center">No SMS history available</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finance Page -->
+    <div id="financePage" class="page">
+        <div class="page-header">
+            <h1><i class="fas fa-money-bill-wave"></i> Financial Management</h1>
+            <p>Manage student payments and financial records</p>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openFinanceInNewTab()">
+                    <i class="fas fa-external-link-alt"></i> Open in New Tab
+                </button>
+            </div>
+        </div>
+        
+        <div class="table-card">
+            <iframe src="finance.html" style="width: 100%; height: 800px; border: none;" id="financeIframe"></iframe>
+        </div>
+    </div>
+
+    <!-- Library Page -->
+    <div id="libraryPage" class="page">
+        <div class="page-header">
+            <h1><i class="fas fa-book"></i> Library Management</h1>
+            <p>Manage books, lending records, and student registrations</p>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openLibraryInNewTab()">
+                    <i class="fas fa-external-link-alt"></i> Open in New Tab
+                </button>
+            </div>
+        </div>
+        
+        <div class="table-card">
+            <iframe src="library.html" style="width: 100%; height: 800px; border: none;" id="libraryIframe"></iframe>
+        </div>
+    </div>
+
+    <!-- Student Form Modal -->
+    <div id="studentFormModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="formTitle">Admit New Student</h2>
+                <span class="close" onclick="closeStudentForm()">&times;</span>
+            </div>
+            <form id="studentForm" onsubmit="addStudentForm(event)">
+                <input type="hidden" id="editIndex">
+
+                <div class="form-grid">
+                    <div class="form-group required">
+                        <label for="studentAdmNo">Admission Number</label>
+                        <input type="text" id="studentAdmNo" required>
+                        <div class="form-hint">Unique school admission number</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentUpi">UPI</label>
+                        <input type="text" id="studentUpi">
+                        <div class="form-hint">Unique Personal Identifier</div>
+                    </div>
+
+                    <div class="form-group required">
+                        <label for="studentFirstName">First Name</label>
+                        <input type="text" id="studentFirstName" required>
+                    </div>
+
+                    <div class="form-group required">
+                        <label for="studentLastName">Last Name</label>
+                        <input type="text" id="studentLastName" required>
+                    </div>
+
+                    <div class="form-group required">
+                        <label for="studentClass">Class</label>
+                        <select id="studentClass" required>
+                            <option value="">Select Class</option>
+                            <option value="Grade 7">Grade 7</option>
+                            <option value="Grade 8">Grade 8</option>
+                            <option value="Grade 9">Grade 9</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="studentGender">Gender</label>
+                        <select id="studentGender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentDob">Date of Birth</label>
+                        <input type="date" id="studentDob">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="stream">Stream</label>
+                        <select id="stream">
+                            <option value="">Select Stream</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="West">West</option>
+                            <option value="East">East</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentKcpeMarks">KCPE Marks</label>
+                        <input type="number" id="studentKcpeMarks" min="0" max="500">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentParentContact">Parent Contact</label>
+                        <input type="text" id="studentParentContact">
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Select Subjects (CBC Curriculum - Compulsory: English, Kiswahili, Mathematics, Integrated Science, Social Studies, Religious Education, Pre-Technical Studies)</label>
+                    <div class="subjects-grid" id="subjectsSelection">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeStudentForm()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Student
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Teacher Form Modal -->
+    <div id="teacherModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="teacherModalTitle">Add Teacher</h2>
+                <span class="close" onclick="closeModal('teacherModal')">&times;</span>
+            </div>
+            <form id="teacherForm" onsubmit="addTeacherForm(event)">
+                <div class="form-grid">
+                    <div class="form-group required">
+                        <label for="tscNumber">TSC Number</label>
+                        <input type="text" id="tscNumber" required>
+                        <div class="form-hint">Teacher Service Commission number</div>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="teacherName">Teacher Name</label>
+                        <input type="text" id="teacherName" required>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="teacherEmail">Email</label>
+                        <input type="email" id="teacherEmail" required>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="teacherPhone">Phone</label>
+                        <input type="tel" id="teacherPhone" required>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="teacherPin">PIN (4 digits)</label>
+                        <input type="text" id="teacherPin" pattern="[0-9]{4}" maxlength="4" required>
+                        <div class="form-hint">4-digit numeric PIN for quick login</div>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="teacherPassword">Password</label>
+                        <input type="password" id="teacherPassword" required>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="teacherRole">Role</label>
+                        <select id="teacherRole" required>
+                            <option value="">Select Role</option>
+                            <option value="teacher">Subject Teacher</option>
+                            <option value="class_teacher">Class Teacher</option>
+                            <option value="deputy">Deputy Head</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label>Teaching Subjects</label>
+                        <div class="subjects-grid" id="teacherSubjectsSelection">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label>Assigned Classes</label>
+                        <div class="classes-grid" id="teacherClassesSelection">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('teacherModal')">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Teacher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Exam Form Modal -->
+    <div id="examModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="examModalTitle">Create Exam</h2>
+                <span class="close" onclick="closeModal('examModal')">&times;</span>
+            </div>
+            <form id="examForm" onsubmit="saveExam(event)">
+                <div class="form-grid">
+                    <div class="form-group required">
+                        <label for="examName">Exam Name</label>
+                        <input type="text" id="examName" required>
+                        <div class="form-hint">e.g., End of Term 1 Examination</div>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="examType">Assessment Type</label>
+                        <select id="examType" onchange="handleExamTypeChange()">
+                            <option value="cbs">Continuous Assessment (SBA + Exam)</option>
+                            <option value="integrated">Integrated Exam (100 marks)</option>
+                            <option value="full">Full Exam (Subject-specific papers)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="examTerm">Term</label>
+                        <select id="examTerm" required>
+                            <option value="">Select Term</option>
+                            <option value="1">Term 1</option>
+                            <option value="2">Term 2</option>
+                            <option value="3">Term 3</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="examYear">Year</label>
+                        <input type="number" id="examYear" min="2020" max="2030" required>
+                    </div>
+                    
+                    <div class="form-group required">
+                        <label for="examClass">Class</label>
+                        <select id="examClass" required>
+                            <option value="">Select Class</option>
+                            <option value="Grade 7">Grade 7</option>
+                            <option value="Grade 8">Grade 8</option>
+                            <option value="Grade 9">Grade 9</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Integrated Exam Options -->
+                    <div class="form-section" id="integratedOptions">
+                        <h3><i class="fas fa-cog"></i> Integrated Exam Settings</h3>
+                        <div class="form-group">
+                            <label for="integratedTotalMarks">Total Marks</label>
+                            <input type="number" id="integratedTotalMarks" value="100" min="1" max="1000">
+                            <div class="form-hint">Maximum marks for each subject</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Full Exam Options -->
+                    <div class="form-section" id="fullExamOptions" style="display: none;">
+                        <h3><i class="fas fa-book"></i> Full Exam Settings</h3>
+                        <div class="form-group full-width">
+                            <label>Configure papers for each subject</label>
+                            <div class="subject-paper-config">
+                                <div class="form-group">
+                                     <div id="subjectPaperSettings">
+                                        <!-- Subject paper settings will be dynamically generated here -->
+                                    </div>
+                                    <button type="button" class="btn btn-secondary" id="addSubjectPaperConfigBtn">
+                                        <i class="fas fa-plus"></i> Add Subject Configuration
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('examModal')">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Create Exam
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign Subject Teacher Modal -->
+    <div id="assignSubjectTeacherModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Assign Subject Teacher</h2>
+                <span class="close" onclick="closeModal('assignSubjectTeacherModal')">&times;</span>
+            </div>
+            <form id="assignSubjectTeacherForm" onsubmit="saveSubjectTeacherAssignment(event)">
+                <input type="hidden" id="assignSubjectName">
+                <input type="hidden" id="assignClassName">
+                
+                <div class="form-group">
+                    <label for="assignSubjectTeacherSelect">Select Teacher</label>
+                    <select id="assignSubjectTeacherSelect" required>
+                        <option value="">Select a Teacher</option>
+                    </select>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('assignSubjectTeacherModal')">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Assign Teacher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Font Awesome for icons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    
+    <!-- External Libraries for PDF and Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+    <!-- Fallback for libraries if CDN fails -->
+    <script>
+        // Check if libraries loaded, if not provide local fallback or error handling
+        if (typeof html2pdf === 'undefined') {
+            console.warn('html2pdf library failed to load from CDN');
+            // Try alternative CDN
+            document.write('<script src="https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"><\/script>');
+        }
+        if (typeof XLSX === 'undefined') {
+            console.warn('XLSX library failed to load from CDN');
+            // Try alternative CDN
+            document.write('<script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
+        }
+        if (typeof Chart === 'undefined') {
+            console.warn('Chart.js library failed to load from CDN');
+        }
+        
+        // Double check after fallback
+        setTimeout(function() {
+            if (typeof html2pdf === 'undefined') {
+                console.error('html2pdf library failed to load completely');
+                // Add visual indicator to user
+                const downloadButtons = document.querySelectorAll('button[onclick*="download"]');
+                downloadButtons.forEach(button => {
+                    if (button.textContent.includes('PDF') || button.textContent.includes('Download')) {
+                        button.style.opacity = '0.5';
+                        button.title = 'PDF download unavailable - please refresh page';
+                    }
+                });
+            }
+            
+            if (typeof XLSX === 'undefined') {
+                console.error('XLSX library failed to load completely');
+                // Add visual indicator to user
+                const excelButtons = document.querySelectorAll('button[onclick*="Excel"]');
+                excelButtons.forEach(button => {
+                    button.style.opacity = '0.5';
+                    button.title = 'Excel download unavailable - please refresh page';
+                });
+            }
+        }, 2000);
+    </script>
+    <!-- Common Utilities (must be first) -->
+    <script src="script.js"></script>
+    <script src="exam.js"></script>
+    <script src="dataStoreWrapper.js"></script>
+    <script src="studentManager.js"></script>
+    <script src="teacherManager.js"></script>
+    <script src="markEntry.js"></script>
+    <script src="resultManager.js"></script>
+    <script src="settingsManager.js"></script>
+    <script src="reportManager.js"></script>
+    <script src="viewResult.js"></script>
+    <script src="charts.js"></script>
+    <script src="sms.js"></script>
+    <script src="junior.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Independence Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .system {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .system h2 {
+            margin-top: 0;
+        }
+        .key-list {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 3px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>System Independence Test</h1>
+    
+    <div class="system">
+        <h2>Primary System</h2>
+        <button onclick="testPrimary()">Test Primary System Keys</button>
+        <div id="primaryKeys" class="key-list"></div>
+    </div>
+    
+    <div class="system">
+        <h2>Junior System</h2>
+        <button onclick="testJunior()">Test Junior System Keys</button>
+        <div id="juniorKeys" class="key-list"></div>
+    </div>
+    
+    <div class="system">
+        <h2>Senior System</h2>
+        <button onclick="testSenior()">Test Senior System Keys</button>
+        <div id="seniorKeys" class="key-list"></div>
+    </div>
+    
+    <div class="system">
+        <h2>8.4.4 System</h2>
+        <button onclick="test844()">Test 8.4.4 System Keys</button>
+        <div id="844Keys" class="key-list"></div>
+    </div>
+    
+    <script>
+        function testPrimary() {
+            const primaryKeys = [
+                'primary_students',
+                'primary_teachers',
+                'primary_exams',
+                'primary_marks',
+                'primary_books',
+                'primary_loans',
+                'primary_fees',
+                'primary_staff',
+                'primary_payroll',
+                'primary_activity'
+            ];
+            
+            displayKeys('primaryKeys', primaryKeys);
+        }
+        
+        function testJunior() {
+            const juniorKeys = [
+                'junior_students',
+                'junior_teachers',
+                'junior_exams',
+                'junior_marks',
+                'junior_books',
+                'junior_loans',
+                'junior_fees',
+                'junior_staff',
+                'junior_payroll',
+                'junior_activity'
+            ];
+            
+            displayKeys('juniorKeys', juniorKeys);
+        }
+        
+        function testSenior() {
+            const seniorKeys = [
+                'senior_students',
+                'senior_teachers',
+                'senior_exams',
+                'senior_marks',
+                'senior_books',
+                'senior_loans',
+                'senior_fees',
+                'senior_staff',
+                'senior_payroll',
+                'senior_activity'
+            ];
+            
+            displayKeys('seniorKeys', seniorKeys);
+        }
+        
+        function test844() {
+            const keys844 = [
+                '844_students',
+                '844_teachers',
+                '844_exams',
+                '844_marks',
+                '844_books',
+                '844_loans',
+                '844_fees',
+                '844_staff',
+                '844_payroll',
+                '844_activity'
+            ];
+            
+            displayKeys('844Keys', keys844);
+        }
+        
+        function displayKeys(elementId, keys) {
+            const element = document.getElementById(elementId);
+            let html = '<h3>LocalStorage Keys:</h3><ul>';
+            
+            keys.forEach(key => {
+                const exists = localStorage.getItem(key) !== null;
+                const status = exists ? '✅ Exists' : '❌ Not Found';
+                html += `<li>${key}: ${status}</li>`;
+            });
+            
+            html += '</ul>';
+            element.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

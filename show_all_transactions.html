@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show All Transactions</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .instructions {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .step {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-left: 4px solid #2196f3;
+        }
+        button {
+            background-color: #4caf50;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .warning {
+            background-color: #fff3e0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #ff9800;
+        }
+        .success {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Show All Ledger Transactions</h1>
+        
+        <div class="instructions">
+            <h2>Instructions to View All Transactions</h2>
+            <p>Follow these steps to ensure you can see all transactions in your ledger, not just November disbursements and salaries:</p>
+            
+            <div class="step">
+                <strong>Step 1:</strong> Reset all filters in the ledger
+                <button onclick="resetFilters()">Reset Ledger Filters</button>
+            </div>
+            
+            <div class="step">
+                <strong>Step 2:</strong> Check for any date filters that might be limiting your view
+                <button onclick="clearDateFilters()">Clear Date Filters</button>
+            </div>
+            
+            <div class="step">
+                <strong>Step 3:</strong> Refresh the ledger display
+                <button onclick="refreshLedger()">Refresh Ledger</button>
+            </div>
+        </div>
+        
+        <div class="warning">
+            <h3>Important Note</h3>
+            <p>If you're still only seeing November transactions after following these steps, it's possible that:</p>
+            <ul>
+                <li>Your ledger only contains November transactions</li>
+                <li>There might be date filters applied in the backend/localStorage</li>
+                <li>There could be a JavaScript error preventing all transactions from loading</li>
+            </ul>
+        </div>
+        
+        <div class="success">
+            <h3>Troubleshooting Tips</h3>
+            <ul>
+                <li>Check the browser console (F12) for any error messages</li>
+                <li>Verify that your localStorage contains all expected transactions</li>
+                <li>Try clearing your browser cache and reloading the page</li>
+                <li>Ensure you're using the latest version of the finance system</li>
+            </ul>
+        </div>
+        
+        <div style="text-align: center;">
+            <button onclick="showAllTransactions()" style="background-color: #2196f3; font-size: 18px; padding: 15px 30px;">
+                Show All Transactions Now
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Function to reset all ledger filters
+        function resetFilters() {
+            try {
+                // Reset category filter
+                const categoryFilter = document.getElementById('ledgerCategoryFilter');
+                if (categoryFilter) {
+                    categoryFilter.value = '';
+                }
+                
+                // Reset date filters
+                clearDateFilters();
+                
+                // Call the reset function if it exists
+                if (typeof resetLedgerFilters === 'function') {
+                    resetLedgerFilters();
+                }
+                
+                // Refresh the ledger
+                refreshLedger();
+                
+                alert('All filters have been reset. Check your ledger now.');
+            } catch (error) {
+                console.error('Error resetting filters:', error);
+                alert('Error resetting filters: ' + error.message);
+            }
+        }
+        
+        // Function to clear date filters specifically
+        function clearDateFilters() {
+            try {
+                const startDateFilter = document.getElementById('ledgerStartDateFilter');
+                const endDateFilter = document.getElementById('ledgerEndDateFilter');
+                
+                if (startDateFilter) {
+                    startDateFilter.value = '';
+                }
+                
+                if (endDateFilter) {
+                    endDateFilter.value = '';
+                }
+                
+                console.log('Date filters cleared');
+            } catch (error) {
+                console.error('Error clearing date filters:', error);
+            }
+        }
+        
+        // Function to refresh the ledger display
+        function refreshLedger() {
+            try {
+                // Try to call the loadLedger function if it exists
+                if (typeof loadLedger === 'function') {
+                    loadLedger();
+                } else if (typeof window.parent.loadLedger === 'function') {
+                    // If in iframe, try parent
+                    window.parent.loadLedger();
+                } else {
+                    alert('Ledger refresh function not found. Please manually refresh the page.');
+                    return;
+                }
+                
+                alert('Ledger has been refreshed. All transactions should now be visible.');
+            } catch (error) {
+                console.error('Error refreshing ledger:', error);
+                alert('Error refreshing ledger: ' + error.message);
+            }
+        }
+        
+        // Main function to show all transactions
+        function showAllTransactions() {
+            try {
+                // Step 1: Reset all filters
+                resetFilters();
+                
+                // Step 2: Clear date filters specifically
+                clearDateFilters();
+                
+                // Step 3: Refresh the ledger
+                refreshLedger();
+                
+                // Additional step: If still not working, try to force load all transactions
+                setTimeout(() => {
+                    try {
+                        // Try to get all transactions directly
+                        if (typeof ledger !== 'undefined' && ledger.getTransactions) {
+                            const allTransactions = ledger.getTransactions();
+                            console.log('Total transactions in ledger:', allTransactions.length);
+                            
+                            // If we have transactions, make sure they're displayed
+                            if (allTransactions.length > 0) {
+                                // Force update the display
+                                if (typeof loadLedgerTransactions === 'function') {
+                                    loadLedgerTransactions();
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error in additional step:', e);
+                    }
+                }, 1000);
+                
+                alert('All transactions should now be visible in your ledger. If not, please check the browser console for errors.');
+            } catch (error) {
+                console.error('Error showing all transactions:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        // Auto-initialize when page loads
+        window.onload = function() {
+            console.log('Show All Transactions page loaded');
+            console.log('Available functions:', {
+                resetFilters: typeof resetFilters,
+                clearDateFilters: typeof clearDateFilters,
+                refreshLedger: typeof refreshLedger,
+                showAllTransactions: typeof showAllTransactions
+            });
+        };
+    </script>
+</body>
+</html>

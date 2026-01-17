@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles-fix.css">
+    <link rel="stylesheet" href="finance-custom.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Main Finance Application (Login removed) -->
+    <div id="financeApp" class="finance-app" style="display: flex;">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar" id="financeSidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-university"></i> Finance</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" onclick="showFinancePage('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </button>
+                <button class="nav-btn" onclick="showFinancePage('students')">
+                    <i class="fas fa-users"></i> Students
+                </button>
+                <button class="nav-btn" onclick="showFinancePage('payments')">
+                    <i class="fas fa-receipt"></i> Payments
+                </button>
+                <button class="nav-btn" onclick="showFinancePage('ledger')">
+                    <i class="fas fa-book"></i> Ledger
+                </button>
+                <button class="nav-btn" onclick="showFinancePage('reports')">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </button>
+                <button class="nav-btn" onclick="showFinancePage('settings')">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Page -->
+            <div id="financeDashboardPage" class="page active">
+                <div class="page-header">
+                    <h1><i class="fas fa-tachometer-alt"></i> Financial Dashboard</h1>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalRevenue">KES 0</h3>
+                            <p>Total Revenue</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="pendingPayments">0</h3>
+                            <p>Pending Payments</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalStudents">0</h3>
+                            <p>Total Students</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="collectionRate">0%</h3>
+                            <p>Collection Rate</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-line"></i> Revenue Trend</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-bar"></i> Payments by Class</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="classPaymentChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Recent Payments</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Student</th>
+                                        <th>Amount</th>
+                                        <th>Vote Head</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentPaymentsTableBody">
+                                    <tr>
+                                        <td colspan="4" class="text-center">No recent payments</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Outstanding Balances</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Class</th>
+                                        <th>Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="outstandingBalancesTableBody">
+                                    <tr>
+                                        <td colspan="3" class="text-center">No outstanding balances</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Page -->
+            <div id="financeStudentsPage" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-users"></i> Student Financial Records</h1>
+                </div>
+                
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label for="studentSearch">Search Students</label>
+                        <input type="text" id="studentSearch" placeholder="Search by name or admission number...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="classFilter">Class</label>
+                        <select id="classFilter">
+                            <option value="">All Classes</option>
+                            <option value="Form 1">Form 1</option>
+                            <option value="Form 2">Form 2</option>
+                            <option value="Form 3">Form 3</option>
+                            <option value="Form 4">Form 4</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="streamFilter">Stream</label>
+                        <select id="streamFilter">
+                            <option value="">All Streams</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="East">East</option>
+                            <option value="West">West</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Adm No</th>
+                                    <th>Name</th>
+                                    <th>Class</th>
+                                    <th>Stream</th>
+                                    <th>BBF (KSh)</th>
+                                    <th>ATP (KSh)</th>
+                                    <th>TATP (KSh)</th>
+                                    <th>AP (KSh)</th>
+                                    <th>Balance (KSh)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsFinanceTableBody">
+                                <tr>
+                                    <td colspan="10" class="text-center">Loading student data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payments Page -->
+            <div id="financePaymentsPage" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-receipt"></i> Payment Records</h1>
+                </div>
+                
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label for="paymentSearch">Search Payments</label>
+                        <input type="text" id="paymentSearch" placeholder="Search payments...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="paymentClassFilter">Class</label>
+                        <select id="paymentClassFilter">
+                            <option value="">All Classes</option>
+                            <option value="Form 1">Form 1</option>
+                            <option value="Form 2">Form 2</option>
+                            <option value="Form 3">Form 3</option>
+                            <option value="Form 4">Form 4</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="paymentStreamFilter">Stream</label>
+                        <select id="paymentStreamFilter">
+                            <option value="">All Streams</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="East">East</option>
+                            <option value="West">West</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="paymentDateFilter">Date</label>
+                        <input type="date" id="paymentDateFilter">
+                    </div>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Adm No</th>
+                                    <th>Student</th>
+                                    <th>Class</th>
+                                    <th>Vote Head</th>
+                                    <th>Amount (KSh)</th>
+                                    <th>Receipt No</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTableBody">
+                                <tr>
+                                    <td colspan="8" class="text-center">Loading payment data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ledger Page -->
+            <div id="financeLedgerPage" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-book"></i> Financial Ledger</h1>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="ledgerPageIncome">KES 0</h3>
+                            <p>Total Income</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon bg-danger">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="ledgerPageExpenses">KES 0</h3>
+                            <p>Total Expenses</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="ledgerPageBalance">KES 0</h3>
+                            <p>Current Balance</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="ledgerPageTransactions">0</h3>
+                            <p>Transactions</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label for="ledgerCategoryFilter">Category</label>
+                        <select id="ledgerCategoryFilter">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="ledgerStartDateFilter">Start Date</label>
+                        <input type="date" id="ledgerStartDateFilter" placeholder="Start Date">
+                    </div>
+                    <div class="filter-group">
+                        <label for="ledgerEndDateFilter">End Date</label>
+                        <input type="date" id="ledgerEndDateFilter" placeholder="End Date">
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-secondary" onclick="resetLedgerFilters()">
+                            <i class="fas fa-sync"></i> Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="switchLedger('income')">
+                        <i class="fas fa-plus"></i> Add Income
+                    </button>
+                    <button class="btn btn-warning" onclick="switchLedger('expense')">
+                        <i class="fas fa-minus"></i> Add Expense
+                    </button>
+                    <button class="btn btn-info" onclick="exportLedger()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button class="btn btn-secondary" onclick="printLedger()">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+                
+                <!-- Add Income Form -->
+                <div id="addIncomeForm" class="form-card" style="display: none;">
+                    <h3><i class="fas fa-plus-circle"></i> Add Income</h3>
+                    <form id="addIncomeFormElement" onsubmit="return addIncomeFromForm(event);">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="incomeAmount">Amount (KSh)</label>
+                                <input type="number" id="incomeAmount" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="incomeCategory">Category</label>
+                                <select id="incomeCategory" required>
+                                    <option value="">Select Category</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="incomeDescription">Description</label>
+                                <input type="text" id="incomeDescription" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="incomeDate">Date</label>
+                                <input type="date" id="incomeDate">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="switchLedger('')">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Add Income
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Add Expense Form -->
+                <div id="addExpenseForm" class="form-card" style="display: none;">
+                    <h3><i class="fas fa-minus-circle"></i> Add Expense</h3>
+                    <form id="addExpenseFormElement" onsubmit="return addExpenseFromForm(event);">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="expenseAmount">Amount (KSh)</label>
+                                <input type="number" id="expenseAmount" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="expenseCategory">Category</label>
+                                <select id="expenseCategory" required>
+                                    <option value="">Select Category</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="expenseDescription">Description</label>
+                                <input type="text" id="expenseDescription" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="expenseDate">Date</label>
+                                <input type="date" id="expenseDate">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="switchLedger('')">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Add Expense
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="table-card">
+                    <table id="ledgerTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Account Title & Description</th>
+                                <th>Ledger Folio</th>
+                                <th>Debit (KSh)</th>
+                                <th>Credit (KSh)</th>
+                                <th>Balance (KSh)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledgerTableBody">
+                            <!-- Ledger transactions will be populated here -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3">Totals</td>
+                                <td id="totalDebit">0.00</td>
+                                <td id="totalCredit">0.00</td>
+                                <td id="closingBalance">0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="financeReportsPage" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-chart-bar"></i> Financial Reports</h1>
+                </div>
+                
+                <div class="report-controls">
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="generatePaymentSummaryReport()">
+                            <i class="fas fa-file-invoice"></i> Payment Summary
+                        </button>
+                        <button class="btn btn-success" onclick="generateOutstandingBalancesReport()">
+                            <i class="fas fa-exclamation-triangle"></i> Outstanding Balances
+                        </button>
+                        <button class="btn btn-info" onclick="generateRevenueReport()">
+                            <i class="fas fa-chart-pie"></i> Revenue Analysis
+                        </button>
+                        <button class="btn btn-warning" onclick="generateCollectionReport()">
+                            <i class="fas fa-percentage"></i> Collection Rate
+                        </button>
+                        <button class="btn btn-secondary" onclick="generateCustomReport()">
+                            <i class="fas fa-file-alt"></i> Custom Report
+                        </button>
+                        <button class="btn btn-dark" onclick="generateTrialBalance()">
+                            <i class="fas fa-balance-scale"></i> Trial Balance
+                        </button>
+                        <button class="btn btn-purple" onclick="generateGeneralLedger()">
+                            <i class="fas fa-book"></i> General Ledger
+                        </button>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="downloadReport()">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                        <button class="btn btn-info" onclick="printReport()">
+                            <i class="fas fa-print"></i> Print
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="reportContainer" class="report-container">
+                    <div class="report-placeholder">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>Select a report to generate</h3>
+                        <p>Choose a report type from the buttons above to view financial data</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="financeSettingsPage" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-cog"></i> Financial Settings</h1>
+                </div>
+                
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3><i class="fas fa-tags"></i> Vote Heads</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="voteHeadsTableBody">
+                                    <tr>
+                                        <td colspan="3" class="text-center">Loading vote heads...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Add New Vote Head</label>
+                            <div class="input-group">
+                                <input type="text" id="newVoteHead" placeholder="Vote Head Name">
+                                <input type="text" id="voteHeadDescription" placeholder="Description">
+                                <button class="btn btn-primary" onclick="addVoteHead()">
+                                    <i class="fas fa-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h3><i class="fas fa-file-invoice-dollar"></i> Fee Structure</h3>
+                        <div class="form-group">
+                            <label for="feeClassSelect">Select Class</label>
+                            <select id="feeClassSelect" onchange="loadFeeStructure()">
+                                <option value="Form 1">Form 1</option>
+                                <option value="Form 2">Form 2</option>
+                                <option value="Form 3">Form 3</option>
+                                <option value="Form 4">Form 4</option>
+                            </select>
+                        </div>
+                        
+                        <div id="feeStructureContainer">
+                            <!-- Fee structure will be loaded here -->
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button class="btn btn-primary" onclick="saveFeeStructure()">
+                                <i class="fas fa-save"></i> Save Fee Structure
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h3><i class="fas fa-tags"></i> Transaction Categories</h3>
+                        <div id="categoriesSettingsContainer">
+                            <!-- Categories will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="feeStructureModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-invoice"></i> Fee Structure</h2>
+                <span class="close" onclick="closeModal('feeStructureModal')">&times;</span>
+            </div>
+            <div id="feeStructureDetails" class="modal-body">
+                <!-- Fee structure details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="paymentHistoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-history"></i> Payment History</h2>
+                <span class="close" onclick="closeModal('paymentHistoryModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="studentInfo">
+                    <!-- Student info will be populated here -->
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Vote Head</th>
+                                <th>Amount (KSh)</th>
+                                <th>Receipt No</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentHistoryTableBody">
+                            <!-- Payment history will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="makePaymentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Make Payment</h2>
+                <span class="close" onclick="closeModal('makePaymentModal')">&times;</span>
+            </div>
+            <form onsubmit="submitPayment(event)">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="studentAdmNo">Admission Number</label>
+                            <input type="text" id="studentAdmNo" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="studentName">Student Name</label>
+                            <input type="text" id="studentName" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="voteHeadSelect">Vote Head</label>
+                            <select id="voteHeadSelect" required>
+                                <!-- Vote heads will be populated here -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="paymentAmount">Amount (KSh)</label>
+                            <input type="number" id="paymentAmount" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="paymentMethod">Payment Method</label>
+                            <select id="paymentMethod" required>
+                                <option value="Cash">Cash</option>
+                                <option value="M-Pesa">M-Pesa</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="Cheque">Cheque</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="referenceNumber">Reference Number</label>
+                            <input type="text" id="referenceNumber">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('makePaymentModal')">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Submit Payment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="dataStoreWrapper.js"></script>
+    <script src="ledger.js"></script>
+    <script src="finance.js"></script>
+    <script>
+        // Initialize the finance system when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize immediately without login
+            initFinanceSystem();
+        });
+    </script>
+</body>
+</html>

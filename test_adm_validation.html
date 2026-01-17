@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Admission Number Validation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .pass {
+            background-color: #d4edda;
+        }
+        .fail {
+            background-color: #f8d7da;
+        }
+        .result-summary {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Admission Number Validation Test</h1>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        // Test function to verify admission number validation
+        function testAdmNumberValidation() {
+            const testCases = [
+                { admNo: 1001, expected: true, description: "Valid number" },
+                { admNo: "1002", expected: true, description: "Valid string number" },
+                { admNo: "NaN", expected: false, description: "NaN string" },
+                { admNo: NaN, expected: false, description: "NaN value" },
+                { admNo: null, expected: false, description: "Null value" },
+                { admNo: undefined, expected: false, description: "Undefined value" },
+                { admNo: "", expected: false, description: "Empty string" },
+                { admNo: " ", expected: false, description: "Whitespace string" },
+                { admNo: 0, expected: true, description: "Zero" },
+                { admNo: -1, expected: true, description: "Negative number" },
+                { admNo: "0", expected: true, description: "Zero as string" },
+                { admNo: "abc", expected: false, description: "Non-numeric string" }
+            ];
+            
+            let passed = 0;
+            let failed = 0;
+            let resultsHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Adm No</th>
+                            <th>Expected</th>
+                            <th>Actual</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            testCases.forEach(testCase => {
+                const admNo = testCase.admNo;
+                const isValid = admNo !== null && admNo !== undefined && admNo !== '' && !isNaN(Number(admNo)) && isFinite(Number(admNo));
+                const result = isValid === testCase.expected ? "PASS" : "FAIL";
+                
+                if (result === "PASS") {
+                    passed++;
+                } else {
+                    failed++;
+                }
+                
+                resultsHTML += `
+                    <tr class="${result.toLowerCase()}">
+                        <td>${testCase.description}</td>
+                        <td>${admNo} (${typeof admNo})</td>
+                        <td>${testCase.expected}</td>
+                        <td>${isValid}</td>
+                        <td>${result}</td>
+                    </tr>
+                `;
+            });
+            
+            resultsHTML += `
+                    </tbody>
+                </table>
+                <div class="result-summary ${failed === 0 ? 'success' : 'error'}">
+                    <h3>Test Results Summary</h3>
+                    <p>Total tests: ${testCases.length}</p>
+                    <p>Passed: ${passed}</p>
+                    <p>Failed: ${failed}</p>
+                    <p>Status: ${failed === 0 ? 'ALL TESTS PASSED' : 'SOME TESTS FAILED'}</p>
+                </div>
+            `;
+            
+            document.getElementById('results').innerHTML = resultsHTML;
+        }
+        
+        // Run the test when the page loads
+        window.onload = testAdmNumberValidation;
+    </script>
+</body>
+</html>

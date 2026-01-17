@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check LocalStorage Admission Numbers</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #333;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button.clear {
+            background-color: #f44336;
+        }
+        button.clear:hover {
+            background-color: #d32f2f;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #e9f7ef;
+            border-radius: 4px;
+            border-left: 4px solid #4CAF50;
+        }
+        .error {
+            background-color: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .nan-row {
+            background-color: #ffebee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Check LocalStorage Admission Numbers</h1>
+        
+        <button onclick="checkLocalStorage()">Check Current Data</button>
+        <button onclick="clearLocalStorage()" class="clear">Clear All Data</button>
+        <button onclick="populateFreshData()">Populate Fresh Sample Data</button>
+        
+        <h2>Raw LocalStorage Data</h2>
+        <textarea id="rawData"></textarea>
+        
+        <h2>Analysis Results</h2>
+        <div id="analysis"></div>
+        
+        <h2>Student Data Table</h2>
+        <div id="studentTable"></div>
+    </div>
+
+    <script>
+        function checkLocalStorage() {
+            try {
+                const studentsData = localStorage.getItem('studentsData');
+                document.getElementById('rawData').value = studentsData || 'No studentsData found in localStorage';
+                
+                if (studentsData) {
+                    const students = JSON.parse(studentsData);
+                    analyzeData(students);
+                    displayStudentTable(students);
+                } else {
+                    document.getElementById('analysis').innerHTML = '<div class="result warning">No student data found in localStorage</div>';
+                    document.getElementById('studentTable').innerHTML = '';
+                }
+            } catch (e) {
+                document.getElementById('rawData').value = 'Error reading localStorage: ' + e.message;
+                document.getElementById('analysis').innerHTML = '<div class="result error">Error parsing data: ' + e.message + '</div>';
+            }
+        }
+        
+        function analyzeData(students) {
+            let nanCount = 0;
+            let validCount = 0;
+            let invalidEntries = [];
+            
+            students.forEach((student, index) => {
+                const admNo = student.admNo;
+                const isNan = isNaNCheck(admNo);
+                
+                if (isNan) {
+                    nanCount++;
+                    invalidEntries.push({
+                        index: index,
+                        student: student,
+                        admNo: admNo,
+                        type: typeof admNo
+                    });
+                } else {
+                    validCount++;
+                }
+            });
+            
+            let analysisHTML = `
+                <div class="result">
+                    <h3>Analysis Summary</h3>
+                    <p>Total Students: ${students.length}</p>
+                    <p>Valid Admission Numbers: ${validCount}</p>
+                    <p>Invalid Admission Numbers (NaN): ${nanCount}</p>
+                </div>
+            `;
+            
+            if (nanCount > 0) {
+                analysisHTML += `
+                    <div class="result error">
+                        <h3>Invalid Entries Found</h3>
+                        <p>The following students have invalid admission numbers:</p>
+                        <ul>
+                `;
+                
+                invalidEntries.forEach(entry => {
+                    analysisHTML += `
+                        <li>Index ${entry.index}: admNo = ${entry.admNo} (type: ${entry.type}) - Name: ${entry.student.firstName || ''} ${entry.student.lastName || ''}</li>
+                    `;
+                });
+                
+                analysisHTML += `
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('analysis').innerHTML = analysisHTML;
+        }
+        
+        function displayStudentTable(students) {
+            if (!students || students.length === 0) {
+                document.getElementById('studentTable').innerHTML = '<p>No student data to display</p>';
+                return;
+            }
+            
+            let tableHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Index</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Adm No</th>
+                            <th>Class</th>
+                            <th>Stream</th>
+                            <th>Valid</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            students.forEach((student, index) => {
+                const admNo = student.admNo;
+                const isNan = isNaNCheck(admNo);
+                const rowClass = isNan ? 'nan-row' : '';
+                
+                tableHTML += `
+                    <tr class="${rowClass}">
+                        <td>${index}</td>
+                        <td>${student.firstName || ''}</td>
+                        <td>${student.lastName || ''}</td>
+                        <td>${admNo}</td>
+                        <td>${student.class || ''}</td>
+                        <td>${student.stream || ''}</td>
+                        <td>${isNan ? 'INVALID' : 'VALID'}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+            
+            document.getElementById('studentTable').innerHTML = tableHTML;
+        }
+        
+        function isNaNCheck(value) {
+            // Check if value is NaN or would result in NaN when converted to number
+            return value === null || value === undefined || value === '' || 
+                   (typeof value === 'string' && value.toLowerCase() === 'nan') ||
+                   isNaN(Number(value)) || !isFinite(Number(value));
+        }
+        
+        function clearLocalStorage() {
+            if (confirm('Are you sure you want to clear all localStorage data?')) {
+                localStorage.removeItem('studentsData');
+                checkLocalStorage();
+                alert('LocalStorage cleared');
+            }
+        }
+        
+        function populateFreshData() {
+            if (confirm('This will replace existing student data with fresh sample data. Continue?')) {
+                const freshData = [
+                    {"admNo": 1001, "firstName": "John", "lastName": "Kamau", "class": "Form 1", "stream": "North", "bbf": 5000, "atp": 43000, "payments": []},
+                    {"admNo": 1002, "firstName": "Mary", "lastName": "Wangari", "class": "Form 1", "stream": "South", "bbf": 0, "atp": 43000, "payments": []},
+                    {"admNo": 1003, "firstName": "Peter", "lastName": "Ochieng", "class": "Form 2", "stream": "East", "bbf": 2000, "atp": 45000, "payments": []},
+                    {"admNo": 1004, "firstName": "Grace", "lastName": "Njeri", "class": "Form 2", "stream": "West", "bbf": 0, "atp": 45000, "payments": []},
+                    {"admNo": 1005, "firstName": "James", "lastName": "Mwangi", "class": "Form 3", "stream": "North", "bbf": 1500, "atp": 47000, "payments": []},
+                    {"admNo": 1006, "firstName": "Susan", "lastName": "Achieng", "class": "Form 3", "stream": "South", "bbf": 0, "atp": 47000, "payments": []},
+                    {"admNo": 1007, "firstName": "David", "lastName": "Kimani", "class": "Form 4", "stream": "East", "bbf": 3000, "atp": 49000, "payments": []},
+                    {"admNo": 1008, "firstName": "Ann", "lastName": "Wambui", "class": "Form 4", "stream": "West", "bbf": 0, "atp": 49000, "payments": []}
+                ];
+                
+                localStorage.setItem('studentsData', JSON.stringify(freshData));
+                checkLocalStorage();
+                alert('Fresh sample data populated');
+            }
+        }
+        
+        // Check data when page loads
+        window.onload = checkLocalStorage;
+    </script>
+</body>
+</html>

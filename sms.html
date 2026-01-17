@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Management - Kenya Education Analytics</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header with back button -->
+        <div class="page-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1><i class="fas fa-sms"></i> SMS Management</h1>
+                    <p>Send SMS notifications to students and parents</p>
+                </div>
+                <button class="btn btn-secondary" onclick="goBack()" style="margin-left: 20px;">
+                    <i class="fas fa-arrow-left"></i> Back to Main System
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sms-grid">
+                <div class="sms-card">
+                    <h3><i class="fas fa-edit"></i> Compose SMS</h3>
+                    <div class="form-group">
+                        <label for="smsRecipients">Recipients</label>
+                        <select id="smsRecipients" multiple>
+                            <option value="allStudents">All Students</option>
+                            <option value="allParents">All Parents</option>
+                            <option value="form1">Form 1</option>
+                            <option value="form2">Form 2</option>
+                            <option value="form3">Form 3</option>
+                            <option value="form4">Form 4</option>
+                        </select>
+                        <div class="form-hint">Hold Ctrl (Cmd on Mac) to select multiple options</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="smsMessage">Message</label>
+                        <textarea id="smsMessage" rows="5" placeholder="Enter your SMS message here..."></textarea>
+                        <div class="character-count"><span id="charCount">0</span>/160 characters</div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="sendSMS()">
+                            <i class="fas fa-paper-plane"></i> Send SMS
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="sms-card">
+                    <h3><i class="fas fa-history"></i> SMS History</h3>
+                    <div class="table-card">
+                        <table id="smsHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Recipients</th>
+                                    <th>Message</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="smsHistoryTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-center">No SMS history available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to go back to the main system
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+    </script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <script src="sms.js"></script>
+    <script>
+        // Initialize SMS page when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof initializeSMSPage === 'function') {
+                initializeSMSPage();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Kenya Education Analytics",
+  "short_name": "KEA",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#10b981",
+  "theme_color": "#10b981",
+  "description": "School Management System for Kenya's 8-4-4 education system",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzEwYjk4MSIvPgo8cGF0aCBkPSJNOCA4aDE2djE2SDh6IiBmaWxsPSJ3aGl0ZSIgZmlsbC1vcGFjaXR5PSIwLjIiLz4KPHBhdGggZD0iTTEyIDEyaDh2OGgtOHoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg==",
+      "sizes": "32x32",
+      "type": "image/svg+xml"
+    }
+  ]
+}

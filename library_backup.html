@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management — CBC / CBE / 8-4-4</title>
+<style>
+  :root{--bg:#f4f7fb;--card:#fff;--accent:#1766d8;--muted:#6b7280}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:#111;}
+  header{background:var(--accent);color:#fff;padding:14px 18px;}
+  header h1{margin:0;font-size:18px;text-align:center;}
+  .wrap{max-width:1200px;margin:18px auto;padding:0 14px;}
+  .grid{display:grid;grid-template-columns:1fr 380px;gap:16px;}
+  .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(20,30,50,0.06);}
+  label{display:block;margin:6px 0 4px;font-size:13px;color:var(--muted);}
+  input[type=text], input[type=number], select, textarea {width:100%;padding:8px;border-radius:8px;border:1px solid #e6e9ef;}
+  button{background:var(--accent);color:#fff;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;}
+  button.secondary{background:#6b7280;}
+  table{width:100%;border-collapse:collapse;margin-top:10px;}
+  th,td{padding:8px;border-bottom:1px solid #eef1f6;font-size:13px;text-align:left;}
+  .actions button{margin-right:6px;}
+  .small{font-size:12px;color:var(--muted);}
+  .flex{display:flex;gap:8px;align-items:center;}
+  .reports-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}.settings-panel{position:static;width:auto;margin-top:12px}}
+</style>
+</head>
+<body>
+<header><h1>Library Management — CBC / CBE / 8-4-4</h1></header>
+<div class="wrap">
+  <div class="grid">
+
+    <!-- LEFT: Main -->
+    <div>
+      <!-- Add Book -->
+      <div class="card" id="card-add">
+        <h3>Add Book</h3>
+        <label>Education System</label>
+        <select id="eduSystem">
+          <option value="primary">Primary (Grade 1–6)</option>
+          <option value="jss">Junior Secondary (Grade 7–9)</option>
+          <option value="senior">Senior School (Grade 10–12)</option>
+          <option value="844">8-4-4 (Form 1–4)</option>
+        </select>
+
+        <label>Class / Grade / Form</label>
+        <select id="classLevel"></select>
+
+        <label>Subject</label>
+        <select id="subjectSelect"></select>
+
+        <label>Book Code (optional)</label>
+        <input type="text" id="bookCodeInput" placeholder="e.g. LIB-0001"/>
+
+        <label>Book Title</label>
+        <input type="text" id="bookTitle" placeholder="Enter book title"/>
+
+        <div class="flex" style="margin-top:10px">
+          <button id="btnAddBook">Add Book</button>
+          <button id="btnClearAll" class="secondary">Clear All</button>
+          <button id="btnExport" class="secondary">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- Book List -->
+      <div class="card" style="margin-top:14px">
+        <h3>Books</h3>
+        <label>Search by Title or ADM</label>
+        <input type="text" id="searchBox" placeholder="Search..."/>
+        <div style="margin-top:10px" id="booksContainer"></div>
+      </div>
+
+      <!-- Records -->
+      <div class="card" style="margin-top:14px">
+        <h3>Lending Records</h3>
+        <div id="recordsContainer"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div>
+      <div class="card">
+        <h3>Quick Actions & Stats</h3>
+        <div class="small" id="statTotal">Total books: 0</div>
+        <div class="small" id="statLent">Currently lent: 0</div>
+
+        <label style="margin-top:10px">Quick lend / return</label>
+        <select id="quickSelect"></select>
+        <div class="flex" style="margin-top:8px">
+          <button id="btnQuickLend">Lend Selected</button>
+          <button id="btnQuickReturn" class="secondary">Return Selected</button>
+        </div>
+
+        <div class="reports-row">
+          <button id="btnPrintFull">Print Full Report</button>
+          <button id="btnPrintLoans" class="secondary">Print Loan Report</button>
+          <button id="btnPrintStudents" class="secondary">Print Students</button>
+        </div>
+      </div>
+
+      <!-- Students -->
+      <div class="card" style="margin-top:14px">
+        <h3>Students</h3>
+        <label>ADM Number</label><input type="text" id="studentAdm" placeholder="ADM001"/>
+        <label>Student Name</label><input type="text" id="studentName" placeholder="Full Name"/>
+        <label>System</label>
+        <select id="studentSystem">
+          <option value="primary">Primary</option>
+          <option value="jss">Junior Secondary</option>
+          <option value="senior">Senior School</option>
+          <option value="844">8-4-4</option>
+        </select>
+        <label>Class / Form</label><input type="text" id="studentClass" placeholder="Grade/Form"/>
+        <div class="flex" style="margin-top:8px">
+          <button id="btnAddStudent">Register Student</button>
+          <button id="btnFindStudent" class="secondary">Find by ADM</button>
+        </div>
+        <div id="studentInfo" style="margin-top:8px"></div>
+      </div>
+
+      <!-- Settings -->
+      <div class="card" style="margin-top:14px">
+        <h3>System Settings</h3>
+        <label>Auto-generate codes?</label>
+        <select id="autoCode"><option value="yes">Yes</option><option value="no">No</option></select>
+        <label>Code Prefix</label><input type="text" id="codePrefix" placeholder="LIB"/>
+        <label>Last Number Used</label><input type="number" id="lastNumber" value="0"/>
+        <div class="flex" style="margin-top:8px">
+          <button id="btnSaveSettings">Save Settings</button>
+          <button id="btnResetSettings" class="secondary">Reset Settings</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* DATA */
+const PRIMARY_SUBJECTS=["Mathematics","English","Kiswahili","Environmental Activities","Hygiene & Nutrition","Music","Art & Craft","Religion","Movement"];
+const JSS_SUBJECTS=["Mathematics","English","Kiswahili","Integrated Science","Social Studies","Health Education","Pre-Technical","Pre-Career","Business Studies","Computer Science","Life Skills","Agriculture","Visual Arts","Performing Arts","Religious Education"];
+const SENIOR_PATHWAYS={STEM:["Mathematics","Physics","Chemistry","Biology","Computer Science","Engineering Science"],"Social Sciences":["History","Geography","Business","Religious Education","Psychology","Life Skills"],"Arts & Sports":["Visual Arts","Performing Arts","Physical Education","Music","Creative Media"]};
+const KCSE_SUBJECTS=["Mathematics","English","Kiswahili","Biology","Physics","Chemistry","History","Geography","CRE","Agriculture","Business Studies","Computer Studies","Home Science","French","German","Arabic"];
+
+const K={BOOKS:'lib_books',RECORDS:'lib_records',STUDENTS:'lib_students',SETTINGS:'lib_settings'};
+let books=[], records=[], students=[], settings={auto:'yes',prefix:'LIB',last:0};
+
+const $=s=>document.querySelector(s);
+const uid=(p='id')=>p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
+const escapeHtml=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function saveAll(){ localStorage.setItem(K.BOOKS,JSON.stringify(books)); localStorage.setItem(K.RECORDS,JSON.stringify(records)); localStorage.setItem(K.STUDENTS,JSON.stringify(students)); localStorage.setItem(K.SETTINGS,JSON.stringify(settings)); }
+function loadAll(){ books=JSON.parse(localStorage.getItem(K.BOOKS)||'[]'); records=JSON.parse(localStorage.getItem(K.RECORDS)||'[]'); students=JSON.parse(localStorage.getItem(K.STUDENTS)||'[]'); settings=Object.assign(settings,JSON.parse(localStorage.getItem(K.SETTINGS)||'{}')); }
+
+/* HELPERS */
+function opt(v,t){ const o=document.createElement('option'); o.value=v; o.textContent=t; return o; }
+function populateLevels(){ const sys=$('#eduSystem').value; const lvl=$('#classLevel'); lvl.innerHTML=''; if(sys==='primary'){ for(let g=1;g<=6;g++) lvl.appendChild(opt('G'+g,'Grade '+g)); } else if(sys==='jss'){ for(let g=7;g<=9;g++) lvl.appendChild(opt('G'+g,'Grade '+g)); } else if(sys==='senior'){ for(let g=10;g<=12;g++) lvl.appendChild(opt('G'+g,'Grade '+g)); } else if(sys==='844'){ for(let f=1;f<=4;f++) lvl.appendChild(opt('F'+f,'Form '+f)); } updateSubjects(); }
+function updateSubjects(){ const sys=$('#eduSystem').value; const subj=$('#subjectSelect'); subj.innerHTML=''; if(sys==='primary'){ PRIMARY_SUBJECTS.forEach(s=>subj.appendChild(opt(s,s))); } else if(sys==='jss'){ JSS_SUBJECTS.forEach(s=>subj.appendChild(opt(s,s))); } else if(sys==='senior'){ for(const p in SENIOR_PATHWAYS){ const g=document.createElement('optgroup'); g.label=p; SENIOR_PATHWAYS[p].forEach(s=>g.appendChild(opt(p+':'+s,s))); subj.appendChild(g);} } else if(sys==='844'){ KCSE_SUBJECTS.forEach(s=>subj.appendChild(opt(s,s))); } }
+function generateBookCode(){ if(settings.auto==='no') return ''; settings.last=(parseInt(settings.last)||0)+1; saveAll(); return `${settings.prefix}-${String(settings.last).padStart(4,'0')}`; }
+
+/* SETTINGS */
+function saveSettingsFromUI(){ settings.auto=$('#autoCode').value; settings.prefix=($('#codePrefix').value||'LIB').trim(); settings.last=parseInt($('#lastNumber').value)||0; saveAll(); alert('Settings saved'); }
+function loadSettingsToUI(){ $('#autoCode').value=settings.auto||'yes'; $('#codePrefix').value=settings.prefix||'LIB'; $('#lastNumber').value=settings.last||0; }
+function resetSettings(){ if(!confirm('Reset settings?')) return; settings={auto:'yes',prefix:'LIB',last:0}; saveAll(); loadSettingsToUI(); alert('Reset done'); }
+
+/* BOOKS */
+function addBookFromUI(){ 
+  const title=$('#bookTitle').value.trim(); if(!title){ alert('Enter title'); return; } 
+  const system=$('#eduSystem').value; const level=$('#classLevel').value; const subject=$('#subjectSelect').value; 
+  let code=$('#bookCodeInput').value.trim(); if(!code) code=generateBookCode(); 
+  if(!code && !confirm('Auto code off, no code provided. Add anyway?')) return; 
+  if(code && books.some(b=>b.code.toLowerCase()===code.toLowerCase())){ alert('Code exists'); return; } 
+  books.unshift({id:uid('book'),code,title,system,level,subject,status:'Available',adm:''}); 
+  $('#bookTitle').value=''; $('#bookCodeInput').value=''; renderAll();
+}
+function deleteBook(id){ if(!confirm('Delete this book and its records?')) return; books=books.filter(b=>b.id!==id); records=records.filter(r=>r.bookId!==id); saveAll(); renderAll(); }
+
+/* STUDENTS */
+function addStudentFromUI(){ 
+  const adm=$('#studentAdm').value.trim(), name=$('#studentName').value.trim(), sys=$('#studentSystem').value, cls=$('#studentClass').value.trim(); 
+  if(!adm||!name){ alert('Provide ADM and Name'); return; } 
+  if(students.some(s=>s.adm.toLowerCase()===adm.toLowerCase())){ alert('ADM exists'); return; } 
+  students.unshift({id:uid('stu'),adm,name,system:sys,class:cls}); saveAll(); $('#studentAdm').value=''; $('#studentName').value=''; $('#studentClass').value=''; alert('Registered'); renderAll(); 
+}
+function findStudent(){ const adm=$('#studentAdm').value.trim(); const info=$('#studentInfo'); if(!adm){ alert('Enter ADM'); return; } const s=students.find(x=>x.adm.toLowerCase()===adm.toLowerCase()); info.innerHTML=s?`<div><strong>${escapeHtml(s.name)}</strong> — ${escapeHtml(s.system)} ${escapeHtml(s.class)}</div>`:'<div class="small">Student not found</div>'; }
+
+/* LENDING */
+function lendBook(bookId){ 
+  const book=books.find(b=>b.id===bookId); if(!book){ alert('Book not found'); return; } 
+  if(book.status!=='Available'){ alert('Already lent'); return; } 
+  const adm=prompt('Enter student ADM:'); if(!adm) return; 
+  const student=students.find(s=>s.adm.toLowerCase()===adm.toLowerCase()); 
+  if(!student && !confirm('Student not registered. Continue?')) return; 
+  book.status='Lent Out'; book.adm=adm; 
+  records.unshift({id:uid('rec'),bookId:book.id,code:book.code,title:book.title,adm,dateLent:new Date().toISOString(),dateReturned:''}); 
+  saveAll(); renderAll(); 
+}
+function returnBook(bookId){ const book=books.find(b=>b.id===bookId); if(!book){ alert('Book not found'); return; } if(book.status==='Available'){ alert('Already available'); return; } book.status='Available'; const rec=records.find(r=>r.bookId===bookId && !r.dateReturned); if(rec) rec.dateReturned=new Date().toISOString(); book.adm=''; saveAll(); renderAll(); }
+
+/* RENDER */
+function renderAll(){ renderBooks(); renderRecords(); renderStats(); renderQuickSelect(); }
+function renderBooks(){ 
+  const cont=$('#booksContainer'); const filter=$('#searchBox').value.toLowerCase(); cont.innerHTML=''; 
+  const filtered=books.filter(b=>b.title.toLowerCase().includes(filter)||b.adm.toLowerCase().includes(filter)); 
+  if(!filtered.length){ cont.innerHTML='<div class="small">No books</div>'; return; } 
+  const tbl=document.createElement('table'); tbl.innerHTML='<tr><th>Code</th><th>Title</th><th>System</th><th>Level</th><th>Subject</th><th>Status</th><th>ADM</th><th>Actions</th></tr>'; 
+  filtered.forEach(b=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${escapeHtml(b.code)}</td><td>${escapeHtml(b.title)}</td><td>${escapeHtml(b.system)}</td><td>${escapeHtml(b.level)}</td><td>${escapeHtml(b.subject)}</td><td>${b.status}</td><td>${escapeHtml(b.adm)}</td><td class="actions"><button onclick="lendBook('${b.id}')">Lend</button><button onclick="returnBook('${b.id}')">Return</button><button onclick="deleteBook('${b.id}')">Delete</button></td>`; tbl.appendChild(tr); }); cont.appendChild(tbl); 
+}
+function renderRecords(){ const cont=$('#recordsContainer'); if(!records.length){ cont.innerHTML='<div class="small">No records</div>'; return; } const tbl=document.createElement('table'); tbl.innerHTML='<tr><th>Book</th><th>Code</th><th>ADM</th><th>Lent</th><th>Returned</th></tr>'; records.forEach(r=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${escapeHtml(r.title)}</td><td>${escapeHtml(r.code)}</td><td>${escapeHtml(r.adm)}</td><td>${new Date(r.dateLent).toLocaleString()}</td><td>${r.dateReturned?new Date(r.dateReturned).toLocaleString():'-'}</td>`; tbl.appendChild(tr); }); cont.innerHTML=''; cont.appendChild(tbl); }
+function renderStats(){ $('#statTotal').textContent='Total books: '+books.length; $('#statLent').textContent='Currently lent: '+books.filter(b=>b.status!=='Available').length; }
+function renderQuickSelect(){ const sel=$('#quickSelect'); sel.innerHTML=''; books.forEach(b=>sel.appendChild(opt(b.id,b.title+' ['+b.status+']'))); }
+
+/* EXPORT */
+function exportBooksCSV(){ if(!books.length){ alert('No books'); return; } 
+  let csv='Code,Title,System,Level,Subject,Status,ADM\n'; books.forEach(b=>csv+=`"${b.code}","${b.title}","${b.system}","${b.level}","${b.subject}","${b.status}","${b.adm}"\n`); 
+  const blob=new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='books.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); 
+}
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{
+  loadAll(); populateLevels(); loadSettingsToUI(); renderAll();
+  $('#eduSystem').addEventListener('change',populateLevels);
+  $('#btnAddBook').addEventListener('click',addBookFromUI);
+  $('#btnClearAll').addEventListener('click',()=>{ if(!confirm('Clear ALL?')) return; books=[]; records=[]; students=[]; settings={auto:'yes',prefix:'LIB',last:0}; saveAll(); loadSettingsToUI(); renderAll(); alert('Cleared'); });
+  $('#btnExport').addEventListener('click',exportBooksCSV);
+  $('#searchBox').addEventListener('input',renderBooks);
+  $('#btnQuickLend').addEventListener('click',()=>{ const id=$('#quickSelect').value; if(!id){ alert('Select book'); return; } lendBook(id); });
+  $('#btnQuickReturn').addEventListener('click',()=>{ const id=$('#quickSelect').value; if(!id){ alert('Select book'); return; } returnBook(id); });
+  $('#btnAddStudent').addEventListener('click',addStudentFromUI);
+  $('#btnFindStudent').addEventListener('click',findStudent);
+  $('#btnSaveSettings').addEventListener('click',saveSettingsFromUI);
+  $('#btnResetSettings').addEventListener('click',resetSettings);
+});
+</script>
+</body>
+</html>
